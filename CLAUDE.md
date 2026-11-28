@@ -26,6 +26,7 @@ There is no build, lint or test step: a consumer addon in the game is the test h
 | Krowi_AchievementFilter | 2.0 | `ShowExternalLink(link)`: the achievement right-click Wowhead and pet battle links (`Gui/RightClickMenu/AchievementMenu/WowheadLink.lua`, `PetBattleLinks.lua`), the Discord, CurseForge and Wago buttons in `Options/General.lua` |
 | Krowi_ExtendedVendorUI | 2.0 | `ShowExternalLink` (`Options/General.lua`); `ShowNumericInput` with a PascalCase options table (`Gui/OptionsButton/OptionsButtonMixin.lua:153,224`, `Gui/FilterButton/FilterButtonMixin.lua:163`) and with positional arguments (`OptionsButtonMixin.lua:186`), for custom rows, columns, housing quantity and the item level range |
 | Krowi_Vendorer | 2.0 | `ShowExternalLink` (`Options/General.lua`) |
+| Krowi_Reminders | not embedded | `ShowExternalLink` (`Options/General.lua:112,124,130`), but its `Libs` holds only Krowi_Util, so the Discord, CurseForge and Wago buttons work only when another Krowi addon has loaded this library (found 2026-11-28) |
 
 A change reaches players only after a release here and, in each consumer, a `Libs/Krowi_PopupDialog` submodule bump and a release. With equal minors the copy loaded first wins, and addons load alphabetically, so Krowi_AchievementFilter's copy is the one in use whenever it is enabled.
 
