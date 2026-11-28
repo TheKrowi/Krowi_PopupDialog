@@ -7,7 +7,7 @@ There is no build, lint or test step: a consumer addon in the game is the test h
 ## Clients and loading
 
 - `Krowi_PopupDialog.toc` loads `Krowi_PopupDialog.xml`, which loads `Krowi_PopupDialog.lua` and then `Localization\Files.xml` (enUS, the ten other locales, `Shared.lua` last). No saved variables, no declared dependencies.
-- `## Interface: 120000, 110207, 50503, 20505, 11508` is behind the live clients (12.1.5, 5.5.4, 2.5.6, 1.15.9). It only matters for a standalone install, the README badges and the upload's game versions; update it at the next release.
+- `## Interface: 120105, 50504, 20506, 11509` (12.1.5, 5.5.4, 2.5.6, 1.15.9, set at 2.1). It only matters for a standalone install, the README badges and the upload's game versions; `Update-TocInterface.ps1` raises it at each release. WoW Forever (16001) is not listed, though Krowi_ExtendedVendorUI loads the library there.
 - It needs `KROWI_LIBMAN` (Krowi_Util's `LibMan.lua`), LibStub and AceLocale loaded first; every consumer includes `Krowi_Util.xml` first in its `Libs/Files.xml`.
 - One code path for every client: Retail and all Classic clients share the rewritten `Blizzard_StaticPopup` (dialog frames with `EditBox` and `ButtonContainer.Button1`). The `editBox or EditBox` and `button1 or ButtonContainer.Button1` lookups also cover the old frame layout.
 
@@ -26,8 +26,6 @@ There is no build, lint or test step: a consumer addon in the game is the test h
 | Krowi_AchievementFilter | 2.0 | `ShowExternalLink(link)`: the achievement right-click Wowhead and pet battle links (`Gui/RightClickMenu/AchievementMenu/WowheadLink.lua`, `PetBattleLinks.lua`), the Discord, CurseForge and Wago buttons in `Options/General.lua` |
 | Krowi_ExtendedVendorUI | 2.0 | `ShowExternalLink` (`Options/General.lua`); `ShowNumericInput` with a PascalCase options table (`Gui/OptionsButton/OptionsButtonMixin.lua:153,224`, `Gui/FilterButton/FilterButtonMixin.lua:163`) and with positional arguments (`OptionsButtonMixin.lua:186`), for custom rows, columns, housing quantity and the item level range |
 | Krowi_Vendorer | 2.0 | `ShowExternalLink` (`Options/General.lua`) |
-| Krowi_Reminders | not embedded | `ShowExternalLink` (`Options/General.lua:112,124,130`), but its `Libs` holds only Krowi_Util, so the Discord, CurseForge and Wago buttons work only when another Krowi addon has loaded this library (found 2026-11-28) |
-
 A change reaches players only after a release here and, in each consumer, a `Libs/Krowi_PopupDialog` submodule bump and a release. With equal minors the copy loaded first wins, and addons load alphabetically, so Krowi_AchievementFilter's copy is the one in use whenever it is enabled.
 
 ## Architecture
@@ -79,4 +77,3 @@ Test through a consumer. Do not deploy this repo on its own: `Deploy.ps1` here w
 - New or changed strings are lost when a newer copy upgrades an older one. LibStub hands the upgrade the same `lib` table (`Krowi_Util/LibMan.lua:22`), `InitLocalization` returns early because `lib.Localization` already exists (`LocalizationHelper.lua:37`), and the old `localeIsLoaded` makes `NewDefaultLocale()` and `NewLocale()` return nil (`LocalizationHelper.lua:15,24`, `Localization/enUS.lua:11-12`). A new key then shows raw, with an AceLocale "Missing entry" error (`Krowi_Util/Libs/AceLocale-3.0.lua:24-27`). AceLocale itself accepts a second registration; the fix belongs in Krowi_Util's `LocalizationHelper`. Nobody sees it today: every string dates from 2.0 and every consumer pins 2.0.
 - `_Packaging/Description.md`, and so `README.md`, documents `ShowNumericInput` with lowercase keys (`text`, `min`, `callback`, ...), but the code reads `Text`, `Min`, `Callback` (lines 133-139): the documented call opens a 1 to 999 dialog that does nothing. It documents `ShowExternalLink(url)` without the text and close-text arguments.
 - `Localization/Shared.lua:11` reads `if not lib and not lib.L then return end`: it errors instead of returning when `lib` is nil and never returns otherwise. `lib` is always set in practice.
-- The TOC `## Interface:` is behind the live clients (see Clients and loading).

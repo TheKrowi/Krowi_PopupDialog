@@ -1,7 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 2.1
+## 2.1 - 2026-11-28
+### Changed
+- TOC interface numbers for 12.1.5, 5.5.4, 2.5.6 and 1.15.9
+
 ### Fixed
 - The number input no longer leaves Blizzard's popup edit box taking only digits after a click on Accept or Cancel
 - The link dialog no longer closes as soon as it opens after the number input

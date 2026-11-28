@@ -3,9 +3,9 @@
 #    Licensed under the terms of the LICENSE file in this repository.
 #
 
-## Interface: 120000, 110207, 50503, 20505, 11508
+## Interface: 120105, 50504, 20506, 11509
 ## Title: Krowi's |cFF1D92C2Popup Dialog|r
-## Version: 2.0
+## Version: 2.1
 ## Author: Krowi
 ## Notes: A library providing a reusable popup dialog for displaying copyable external links
 ## X-Slug: krowi-popup-dialog
