@@ -66,6 +66,7 @@ Test through a consumer. Do not deploy this repo on its own: `Deploy.ps1` here w
 
 ## Git and release
 
+- Gate log: enrolled. Every work folder in `docs/work/` keeps a `gates.md` with a row per gate answer; which gates ask is the kit's `skills/process-issue/gates.md`.
 - `main` is the only branch and the release branch: every `Release x.y` commit and its tag `x.y` are on `main` (2.0 at `2349271`). Branch from `main` and open PRs against it.
 - Release only with `krowi:release`, from the main checkout `Krowi_Libraries\Krowi_PopupDialog` (it is in the addon manager's `LIBRARY_NAMES`). Every upload is a full release: `--stability stable`.
 - The changelog is for addon authors. `README.md` (the TOC's client badges plus `_Packaging/Description.md`) and `_Packaging/ReleaseNotes.md` are generated at release.
