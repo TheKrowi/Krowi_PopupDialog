@@ -1,5 +1,5 @@
 # Plan: Blizzard's popup edit box stays digits-only after the number box
-Spec: [spec.md](spec.md). Status: accepted
+Spec: [spec.md](spec.md). Status: done
 
 ## Files that change
 - `Krowi_PopupDialog.lua` (tabs): minor 0 → 1 (`NewLibrary`, line 8); `KROWI_EXTERNAL_LINK` gets `OnHide = function(dialog)` that calls `SetMaxLetters(0)` on `dialog.editBox or dialog.EditBox`; `KROWI_NUMERIC_INPUT` gets an `OnHide` that calls `SetNumeric(false)` and `SetMaxLetters(0)` on it; the `editBox:SetNumeric(false)` lines in its `EditBoxOnEnterPressed` and `EditBoxOnEscapePressed` (96, 104) go.
@@ -24,6 +24,11 @@ Spec: [spec.md](spec.md). Status: accepted
 - **My deploy replaces only `Libs\Krowi_PopupDialog`** inside the installed KEVU; the rest of whoever's KEVU build is there stays. Its next deploy undoes it, so nothing needs restoring.
 - **Clicking a dialog button** needs a client the kit started (`-Click` refuses otherwise).
 - The reset could fire while our dialog is still meant to be shown: it runs only from the frame's `OnHide`, and `OnShow` sets the box up again on every show (spec, Design).
+
+## Where the build departed
+- On Mists the before-run covered only the mouse Cancel (the Retail run had shown every path), and the after-run skipped Enter (Retail covered it; Escape ran on both).
+- The test readout went into a font string on screen instead of chat, because the chat window on Retail is partly off screen.
+- `Deploy.ps1 -Destination` also copied the library's TOC and LICENSE into KEVU's `Libs\Krowi_PopupDialog`; the game ignores them there, and KEVU's next deploy removes them.
 
 ## Proof
 Chat screenshots of step 1 (bug: `true`) and step 4 (fix: `false 0`, minor 1) on Retail and Mists, `Read-GameErrors.ps1` with no new row, the taint review's verdict.

@@ -1,5 +1,5 @@
 # Spec: Blizzard's popup edit box stays digits-only after the number box
-Intent: [intent.md](intent.md). Status: accepted
+Intent: [intent.md](intent.md). Status: done
 
 ## Requirements
 1. After `ShowNumericInput`'s box closes in any way (Accept or Cancel clicked, Enter, Escape, hidden by Blizzard or another dialog), the edit box of the frame it used is not numeric (`IsNumeric()` false).
