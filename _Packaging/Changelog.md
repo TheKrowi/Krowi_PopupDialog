@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.1
+### Fixed
+- The number input no longer leaves Blizzard's popup edit box taking digits only after a click on Accept or Cancel, which made the next text dialog ignore letters (Blizzard's "type DELETE" box included) and closed the link dialog as soon as it opened
+- The number input and link dialogs no longer leave their letter limit on Blizzard's popup edit box
+
 ## 2.0 - 2026-01-14
 ### Added
 - Created complete localization system with 11 language files (enUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW)

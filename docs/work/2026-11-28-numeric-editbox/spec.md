@@ -12,7 +12,11 @@ Intent: [intent.md](intent.md). Status: accepted
 
 Among Blizzard's own dialogs every edit box dialog but `GOSSIP_ENTER_CODE` sets `maxLetters` (scan of live `GameDialogDefs.lua` and `Mainline/GameDialogDefs.lua`), so the letter limit leak reaches mostly other addons' dialogs; the digits-only leak reaches all of them, Blizzard's `DELETE_GOOD_ITEM` confirmation ("type DELETE") first.
 
-Reproduction: recorded in game before the fix (Verification, step 1).
+Reproduction (Retail 12.1.5, 2026-11-28, the installed 2.0 copies, byte-identical to `main`, minor 0 printed from `LibStub`; read from `StaticPopup1`'s edit box, the frame `StaticPopup_FindVisible` returned, and drawn in a font string on screen):
+- `ShowNumericInput('KPD test', 1, 99, 5, print)`, Cancel clicked with the mouse: `numeric=true maxLetters=2`.
+- The same, Accept clicked: `numeric=true maxLetters=2`.
+- Then `ShowExternalLink('https://example.com/kpd-test')`: it opened on `StaticPopup1`, the digits-only box dropped the link, and the dialog's empty-box rule (`EditBoxOnTextChanged`, `Krowi_PopupDialog.lua:34-37`) closed it at once (`shown false`, `numeric=true maxLetters=28`). So the leak also breaks the library's own link dialog (Krowi_AchievementFilter's Wowhead link, the options pages' Discord, CurseForge and Wago buttons) after a mouse-closed number box.
+- With `SetNumeric(false)` set by hand, the link dialog opened, and after a click on Close: `numeric=false maxLetters=28`.
 
 ## Design
 Give both dialog entries an `OnHide(dialog)` that resets the edit box (`dialog.editBox or dialog.EditBox`): `SetNumeric(false)` for the number box and `SetMaxLetters(0)` for both. `StaticPopup_OnHide` calls `dialogInfo.OnHide` on every hide of the frame (live `StaticPopup.lua:626-629`; `classic`, `classic_anniversary`, `classic_era` :594-595; `forever` :643-644), which covers every close path in requirement 1, before Blizzard clears the text. The `SetNumeric(false)` lines in the Enter and Escape handlers (:96, :104) are then redundant and go. `OnShow` runs from the frame's own `OnShow` script (`GameDialogMixin:OnShow` → `StaticPopup_OnShow`, live `GameDialog.lua:692-693`, `StaticPopup.lua:581-586`), so when the frame comes back after its parent was hidden (Alt+Z), the number box is set up again (requirement 3).
@@ -37,6 +41,12 @@ No suites in this repo; the test runs through Krowi_ExtendedVendorUI (`CLAUDE.md
 1. Before the fix, with the library's `main`: open the number box (`/run` calling `ShowNumericInput`, the frame noted with `StaticPopup_FindVisible`), click Cancel with the mouse, print `IsNumeric()` and `GetMaxLetters()` on that frame's edit box (expected `true` and the length of `Max`, 2 for 99), and the same after a click on Accept. Then the link dialog, closed with its button: `GetMaxLetters()` is the link's length.
 2. After the fix (minor 1, printed from `LibStub` in game to prove the tested copy is in use): the same steps print `false` and 0 each time, and also after Enter and Escape; the number box still refuses letters while shown; `Read-GameErrors.ps1` shows no new row.
 3. `krowi:taint-reviewer` on the diff, with the exclusive-dialog case above.
+
+Results, 2026-11-28 (kit-started clients, the branch deployed into Krowi_ExtendedVendorUI's `Libs\Krowi_PopupDialog`):
+- Retail 12.1.5: before (minor 0) as in the Reproduction. After (minor 1): open `numeric=true maxLetters=2`; a typed A refused and 7 taken (box `57`); `numeric=false maxLetters=0` after mouse Cancel, mouse Accept, Enter (callback got 57) and Escape (callback not run); the link dialog then opened with the link (it had closed itself before) and after a click on Close `maxLetters=0`. `Read-GameErrors.ps1`: no row from the library (one row from a test line of mine that the 255-character limit cut, before the fix).
+- Mists Classic 5.5.4: before (minor 0) mouse Cancel `numeric=true maxLetters=2`. After (minor 1): `numeric=false maxLetters=0` after mouse Cancel, mouse Accept and Escape; link dialog opened, after Close `maxLetters=0`. `Read-GameErrors.ps1`: 0 rows.
+- Taint review: clean. The exclusive-dialog case cannot happen (our dialogs have no `exclusive`, so `StaticPopup_HideExclusive` never hides them); where Blizzard hides ours (logout dialogs, Escape, Alt+Z) execution is already tainted by our `which` before `OnHide` runs; the two widget methods write no Lua field and Blizzard reads neither setting back. Its doc notes went into `CLAUDE.md` (minor, consumer lines, the logout dialogs under Known debt).
+- TBC Anniversary, Classic Era and WoW Forever were not run: the same `StaticPopup_OnHide` and `SetupEditBox` code (source checked), and the Classic path is the one Mists ran.
 
 ## Decision
 2026-11-28, Krowi: option 1, "Reset both on hide", both dialogs reset on every close. The library's own frame stays a separate item (Known debt). Krowi also chose to open a GitHub issue: #4.

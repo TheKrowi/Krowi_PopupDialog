@@ -5,7 +5,7 @@
 
 ---@diagnostic disable: undefined-global
 
-local lib = KROWI_LIBMAN:NewLibrary('Krowi_PopupDialog_2', 0, {
+local lib = KROWI_LIBMAN:NewLibrary('Krowi_PopupDialog_2', 1, {
     SetCurrent = true,
     InitLocalization = true,
 })
@@ -27,6 +27,10 @@ StaticPopupDialogs[externalLinkDialog] = { -- Needs to be added to the Blizzard 
 		editBox:SetMaxLetters(string.len(externalLink))
 		editBox:SetText(externalLink)
 		editBox:HighlightText()
+	end,
+	OnHide = function(dialog) -- The edit box is Blizzard's, shared by every dialog
+		local editBox = dialog.editBox or dialog.EditBox
+		editBox:SetMaxLetters(0)
 	end,
 	EditBoxOnTextChanged = function(editBox)
 		local parent = editBox:GetParent()
@@ -92,8 +96,12 @@ StaticPopupDialogs[numericInputDialog] = {
 			numericInputCallback(value)
 		end
 	end,
-	EditBoxOnEnterPressed = function(editBox)
+	OnHide = function(dialog) -- The edit box is Blizzard's, shared by every dialog
+		local editBox = dialog.editBox or dialog.EditBox
 		editBox:SetNumeric(false)
+		editBox:SetMaxLetters(0)
+	end,
+	EditBoxOnEnterPressed = function(editBox)
 		local dialog = editBox:GetParent()
 		local button = dialog.button1 or dialog.ButtonContainer and dialog.ButtonContainer.Button1
 		if button then
@@ -101,7 +109,6 @@ StaticPopupDialogs[numericInputDialog] = {
 		end
 	end,
 	EditBoxOnEscapePressed = function(editBox)
-		editBox:SetNumeric(false)
 		local dialog = editBox:GetParent()
 		local button = dialog.button2 or dialog.ButtonContainer and dialog.ButtonContainer.Button2
 		if button then
